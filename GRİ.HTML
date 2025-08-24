@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Basit INNER Katkı Hesaplayıcı</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f6f8fb;color:#042;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:720px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(2,6,23,0.08);padding:18px}
+    h1{font-size:18px;margin:0 0 8px}
+    p.lead{margin:0 0 12px;color:#555;font-size:13px}
+    label{display:block;font-size:13px;color:#333;margin-top:8px}
+    select,input{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;margin-top:6px}
+    .row{display:flex;gap:10px}
+    .row > div{flex:1}
+    button{margin-top:12px;padding:10px 12px;border:0;background:#0366d6;color:#fff;border-radius:8px;cursor:pointer}
+    .result{margin-top:12px;padding:12px;background:#eef6ff;border-radius:8px;color:#023}
+    .warn{margin-top:10px;padding:10px;background:#fff4e5;border:1px solid #ffd59e;border-radius:8px;color:#664200}
+    .muted{font-size:13px;color:#666;margin-top:6px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Basit INNER Katkı Hesaplayıcı</h1>
+    <p class="lead">Hızlıca hangi yıllarda ve kaç blok ile INNER katkısının toplam payını gör.</p>
+
+    <label>Toplam Hisse Seç (adet)</label>
+    <select id="totalShares">
+    </select>
+
+    <div class="row">
+      <div>
+        <label>INNER SOCIETY : Yıllık gelen gri blok sayısı</label>
+        <!-- Değişiklik: select yerine number input eklendi -->
+        <input id="innerPerYear" type="number" value="20" min="0">
+      </div>
+      <div>
+        <label>Hesaplanacak yıl sayısı</label>
+        <select id="years">
+        </select>
+      </div>
+    </div>
+    
+    <button id="calc">Hesapla</button>
+
+    <div id="out" class="result" style="display:none"></div>
+
+    <div class="warn">
+      <strong>Uyarı:</strong> Bu hesap basitleştirilmiştir. Her hisse <strong>50 USD</strong> değer taşır.
+    </div>
+    <div class="muted">Not: "INNER" buradaki gri bloklardır; seçtiğiniz blok sayısı yıllık olarak toplanır.</div>
+  </div>
+
+  <script>
+    // toplam hisse seçenekleri: 2000,2500,...10000
+    const sel = document.getElementById('totalShares');
+    for(let v=2000; v<=10000; v+=500){ const o=document.createElement('option'); o.value=v; o.textContent=v; if(v===2500) o.selected=true; sel.appendChild(o);}
+    // yıllar 15..30
+    const ys = document.getElementById('years');
+    for(let y=15;y<=30;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y+ ' yıl'; if(y===20) o.selected=true; ys.appendChild(o);}
+    
+    function fmt(n){ return Number(n).toLocaleString(); }
+
+    document.getElementById('calc').onclick = ()=>{
+      const totalShares = Number(document.getElementById('totalShares').value);
+      const innerPerYear = Number(document.getElementById('innerPerYear').value);
+      // Hisse başına blok değeri kaldırıldı, varsayılan olarak 1 alındı.
+      const sharePerBlock = 1;
+      const years = Number(document.getElementById('years').value);
+      // Sabit hisse değeri 50 olarak belirlendi.
+      const shareValue = 50;
+
+      // yıllık inner hisse
+      const innerHissePerYear = innerPerYear * sharePerBlock;
+      const totalInner = innerHissePerYear * years;
+      const pct = totalInner / totalShares * 100;
+      const valueTL = (totalInner * shareValue); // in USD but we label as currency
+
+      const out = document.getElementById('out');
+      out.style.display='block';
+      out.innerHTML = `
+        <div><strong>${years} yıl</strong> sonunda INNER toplam katkısı: <strong>${fmt(totalInner)}</strong> hisse</div>
+        <div style="margin-top:6px">Toplam hissenin yüzdesi: <strong>${pct.toFixed(2)}%</strong> INNER SOCİETY TARAFINDAN KARŞILANMAKTADIR.</div>
+        <div style="margin-top:6px">Bu katkının parasal karşılığı: <strong>${fmt(valueTL)} USD</strong> (1 hisse = ${shareValue} USD)</div>
+        <div style="margin-top:6px;color:#333">Seçilen: toplam hisse = <strong>${totalShares}</strong>, INNER = <strong>${innerPerYear}</strong> blok/yıl</div>
+      `;
+    }
+  </script>
+</body>
+</html>
